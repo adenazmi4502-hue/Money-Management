@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Finance Manager</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="logo">
+                    <i class="fas fa-wallet"></i>
+                    <h1>Finance Manager</h1>
+                </div>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Username</label>
+                        <input type="text" id="loginUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> Password</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Login</button>
+                    <p class="hint">Demo: username: demo, password: demo123</p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appScreen" class="screen">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <div class="logo-section">
+                    <button id="menuToggle" class="icon-btn menu-toggle-btn" style="display: none;">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <i class="fas fa-wallet"></i>
+                    <h2>Finance Manager</h2>
+                </div>
+                <div class="header-actions">
+                    <button id="themeToggle" class="icon-btn" title="Toggle Theme">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button id="notificationBtn" class="icon-btn" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge" id="notifBadge">0</span>
+                    </button>
+                    <button id="logoutBtn" class="icon-btn" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sidebar -->
+        <aside id="sidebar">
+            <nav>
+                <a href="#" class="nav-item active" data-section="dashboard">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-section="transactions">
+                    <i class="fas fa-exchange-alt"></i> Transactions
+                </a>
+                <a href="#" class="nav-item" data-section="budget">
+                    <i class="fas fa-piggy-bank"></i> Budget
+                </a>
+                <a href="#" class="nav-item" data-section="goals">
+                    <i class="fas fa-bullseye"></i> Goals
+                </a>
+                <a href="#" class="nav-item" data-section="reports">
+                    <i class="fas fa-file-alt"></i> Reports
+                </a>
+                <a href="#" class="nav-item" data-section="forecast">
+                    <i class="fas fa-crystal-ball"></i> Forecast
+                </a>
+                <a href="#" class="nav-item" data-section="assistant">
+                    <i class="fas fa-robot"></i> AI Assistant
+                </a>
+                <a href="#" class="nav-item" data-section="settings">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="mainContent">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section active">
+                <div class="section-header">
+                    <h2>Dashboard</h2>
+                    <div class="motivational-message" id="motivationalMsg">
+                        <i class="fas fa-star"></i>
+                        <span>Keep up the great work!</span>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="summary-cards">
+                    <div class="card income-card">
+                        <div class="card-icon"><i class="fas fa-arrow-down"></i></div>
+                        <div class="card-info">
+                            <h3>Total Income</h3>
+                            <p class="amount" id="totalIncome">Rp 0</p>
+                            <span class="period">This month</span>
+                        </div>
+                    </div>
+                    <div class="card expense-card">
+                        <div class="card-icon"><i class="fas fa-arrow-up"></i></div>
+                        <div class="card-info">
+                            <h3>Total Expenses</h3>
+                            <p class="amount" id="totalExpense">Rp 0</p>
+                            <span class="period">This month</span>
+                        </div>
+                    </div>
+                    <div class="card balance-card">
+                        <div class="card-icon"><i class="fas fa-wallet"></i></div>
+                        <div class="card-info">
+                            <h3>Current Balance</h3>
+                            <p class="amount" id="currentBalance">Rp 0</p>
+                            <span class="period">Available</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>Expenses by Category</h3>
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Income vs Expenses</h3>
+                        <canvas id="incomeExpenseChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Spending Trend</h3>
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="recent-transactions">
+                    <h3>Recent Transactions</h3>
+                    <div id="recentTransactionsList"></div>
+                </div>
+            </section>
+
+            <!-- Transactions Section -->
+            <section id="transactions" class="content-section">
+                <div class="section-header">
+                    <h2>Transactions</h2>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="addTransactionBtn">
+                            <i class="fas fa-plus"></i> Add Transaction
+                        </button>
+                        <button class="btn btn-secondary" id="importBtn">
+                            <i class="fas fa-file-import"></i> Import
+                        </button>
+                        <button class="btn btn-secondary" id="exportBtn">
+                            <i class="fas fa-file-export"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search and Filters -->
+                <div class="filters-section">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchTransactions" placeholder="Search transactions...">
+                    </div>
+                    <div class="filter-group">
+                        <select id="filterType">
+                            <option value="">All Types</option>
+                            <option value="income">Income</option>
+                            <option value="expense">Expense</option>
+                        </select>
+                        <select id="filterCategory">
+                            <option value="">All Categories</option>
+                        </select>
+                        <input type="date" id="filterDateFrom">
+                        <input type="date" id="filterDateTo">
+                        <button class="btn btn-secondary" id="applyFilters">Apply</button>
+                        <button class="btn btn-secondary" id="clearFilters">Clear</button>
+                    </div>
+                </div>
+
+                <!-- Transactions List -->
+                <div class="transactions-list" id="transactionsList"></div>
+            </section>
+
+            <!-- Budget Section -->
+            <section id="budget" class="content-section">
+                <div class="section-header">
+                    <h2>Budget Planning</h2>
+                    <button class="btn btn-primary" id="addBudgetBtn">
+                        <i class="fas fa-plus"></i> Add Budget
+                    </button>
+                </div>
+                <div class="budget-list" id="budgetList"></div>
+            </section>
+
+            <!-- Goals Section -->
+            <section id="goals" class="content-section">
+                <div class="section-header">
+                    <h2>Financial Goals</h2>
+                    <button class="btn btn-primary" id="addGoalBtn">
+                        <i class="fas fa-plus"></i> Add Goal
+                    </button>
+                </div>
+                <div class="goals-grid" id="goalsList"></div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reports" class="content-section">
+                <div class="section-header">
+                    <h2>Monthly Reports</h2>
+                    <select id="reportMonth"></select>
+                </div>
+                <div class="report-content">
+                    <div class="report-summary" id="reportSummary"></div>
+                    <div class="report-charts">
+                        <canvas id="reportChart"></canvas>
+                    </div>
+                    <div class="spending-patterns" id="spendingPatterns"></div>
+                </div>
+            </section>
+
+            <!-- Forecast Section -->
+            <section id="forecast" class="content-section">
+                <div class="section-header">
+                    <h2>Financial Forecast</h2>
+                </div>
+                <div class="forecast-content">
+                    <div class="forecast-summary" id="forecastSummary"></div>
+                    <canvas id="forecastChart"></canvas>
+                    <div class="forecast-insights" id="forecastInsights"></div>
+                </div>
+            </section>
+
+            <!-- AI Assistant Section -->
+            <section id="assistant" class="content-section">
+                <div class="section-header">
+                    <h2>AI Financial Assistant</h2>
+                </div>
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="bot-message">
+                            <i class="fas fa-robot"></i>
+                            <p>Hello! I'm your AI financial assistant. Ask me anything about your finances!</p>
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="Ask a question...">
+                        <button id="sendChatBtn"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                    <div class="quick-questions">
+                        <button class="quick-q">What's my biggest expense?</button>
+                        <button class="quick-q">Can I reach my savings goal?</button>
+                        <button class="quick-q">Show spending trends</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="content-section">
+                <div class="section-header">
+                    <h2>Settings</h2>
+                </div>
+                <div class="settings-content">
+                    <div class="settings-group">
+                        <h3>Categories</h3>
+                        <button class="btn btn-primary" id="addCategoryBtn">Add Category</button>
+                        <div class="categories-list" id="categoriesList"></div>
+                    </div>
+                    <div class="settings-group">
+                        <h3>Notifications</h3>
+                        <label class="switch-label">
+                            <input type="checkbox" id="notifEnabled" checked>
+                            <span>Enable Notifications</span>
+                        </label>
+                        <label class="switch-label">
+                            <input type="checkbox" id="dailyReminder" checked>
+                            <span>Daily Transaction Reminder</span>
+                        </label>
+                    </div>
+                    <div class="settings-group">
+                        <h3>Data Management</h3>
+                        <button class="btn btn-secondary" id="syncDataBtn">
+                            <i class="fas fa-sync"></i> Sync to Cloud
+                        </button>
+                        <button class="btn btn-danger" id="clearDataBtn">
+                            <i class="fas fa-trash"></i> Clear All Data
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Transaction Modal -->
+    <div id="transactionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="transactionModalTitle">Add Transaction</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="transactionForm">
+                <input type="hidden" id="transactionId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="transactionType" required>
+                            <option value="expense">Expense</option>
+                            <option value="income">Income</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="transactionDate" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="transactionCategory" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Amount (IDR)</label>
+                    <input type="number" id="transactionAmount" required min="0">
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="transactionNotes" rows="3"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Budget Modal -->
+    <div id="budgetModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Set Budget</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="budgetForm">
+                <input type="hidden" id="budgetId">
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="budgetCategory" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Monthly Limit (IDR)</label>
+                    <input type="number" id="budgetLimit" required min="0">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Goal Modal -->
+    <div id="goalModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create Goal</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="goalForm">
+                <input type="hidden" id="goalId">
+                <div class="form-group">
+                    <label>Goal Name</label>
+                    <input type="text" id="goalName" required placeholder="e.g., New Laptop">
+                </div>
+                <div class="form-group">
+                    <label>Target Amount (IDR)</label>
+                    <input type="number" id="goalTarget" required min="0">
+                </div>
+                <div class="form-group">
+                    <label>Current Saved (IDR)</label>
+                    <input type="number" id="goalCurrent" value="0" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Target Date</label>
+                    <input type="date" id="goalDate">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Category</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="categoryForm">
+                <div class="form-group">
+                    <label>Category Name</label>
+                    <input type="text" id="categoryName" required>
+                </div>
+                <div class="form-group">
+                    <label>Icon (Font Awesome class)</label>
+                    <input type="text" id="categoryIcon" placeholder="e.g., fa-coffee">
+                </div>
+                <div class="form-group">
+                    <label>Color</label>
+                    <input type="color" id="categoryColor" value="#3498db">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Panel -->
+    <div id="notificationPanel" class="notification-panel">
+        <div class="panel-header">
+            <h3>Notifications</h3>
+            <button class="close-panel">&times;</button>
+        </div>
+        <div class="panel-content" id="notificationList"></div>
+    </div>
+
+    <!-- Import File Input -->
+    <input type="file" id="importFile" accept=".csv" style="display: none;">
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
